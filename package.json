@@ -1,0 +1,10 @@
+{
+  "name": "arquitetura_hexagonal-root",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix projeto run dev",
+    "build": "npm --prefix projeto run build",
+    "test": "npm --prefix projeto run test -- --runInBand",
+    "start": "npm --prefix projeto run start"
+  }
+}

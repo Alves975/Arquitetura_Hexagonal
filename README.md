@@ -10,7 +10,13 @@ Projeto com backend em Node.js, TypeScript e Express, organizado em torno de uma
 
 ## Como rodar
 
-1. Entre na pasta principal da aplicacao:
+Opcao 1, pela raiz do repositorio:
+
+```bash
+npm run dev
+```
+
+Opcao 2, entrando na pasta principal da aplicacao:
 
 ```bash
 cd projeto
@@ -28,7 +34,14 @@ npm install
 npm run dev
 ```
 
-4. Acesse no navegador:
+Tambem existe um atalho em `backend/backend` para executar o pacote interno de la:
+
+```bash
+cd backend/backend
+npm run dev
+```
+
+Abra no navegador:
 
 ```text
 http://localhost:4000

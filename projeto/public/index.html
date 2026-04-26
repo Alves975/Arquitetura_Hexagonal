@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arquitetura Hexagonal</title>
+    <meta
+        name="description"
+        content="Frontend premium para demonstrar um backend Node.js com arquitetura hexagonal e cadastro real de usuários."
+    >
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;700&display=swap"
+        rel="stylesheet"
+    >
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="page-shell">
+        <header class="topbar">
+            <a class="brand" href="#inicio" aria-label="Voltar ao topo">
+                <span class="brand-mark">HX</span>
+                <span class="brand-copy">
+                    <strong>Arquitetura Hexagonal</strong>
+                    <small>Node.js + TypeScript + Express</small>
+                </span>
+            </a>
+
+            <nav class="topnav" aria-label="Navegação principal">
+                <a href="#arquitetura">Arquitetura</a>
+                <a href="#fluxo">Fluxo</a>
+                <a href="#cadastro">Cadastro</a>
+            </nav>
+
+            <button class="theme-toggle" type="button" data-theme-toggle aria-label="Alternar tema">
+                Tema
+            </button>
+        </header>
+
+        <main>
+            <section class="hero" id="inicio">
+                <div class="hero-copy reveal">
+                    <p class="eyebrow">Domínio no centro. Borda sob controle.</p>
+                    <h1>Um frontend para mostrar que a arquitetura também pode ser clara na tela.</h1>
+                    <p class="lede">
+                        Esta interface apresenta o projeto, explica a separação entre núcleo,
+                        portas e adaptadores, e envia um cadastro real para a API
+                        <code>POST /usuarios</code>.
+                    </p>
+
+                    <div class="hero-actions">
+                        <a class="button button-primary" href="#cadastro">Testar cadastro</a>
+                        <a class="button button-secondary" href="#arquitetura">Ver estrutura</a>
+                    </div>
+
+                    <dl class="hero-summary">
+                        <div>
+                            <dt>Camada central</dt>
+                            <dd>regras de negócio isoladas do framework</dd>
+                        </div>
+                        <div>
+                            <dt>Entrada</dt>
+                            <dd>controller Express chamando caso de uso</dd>
+                        </div>
+                        <div>
+                            <dt>Saída</dt>
+                            <dd>persistência Postgres e criptografia substituíveis</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <div class="hero-visual reveal" aria-hidden="true">
+                    <div class="orbit orbit-outer"></div>
+                    <div class="orbit orbit-inner"></div>
+
+                    <div class="core">
+                        <span class="core-label">Core</span>
+                        <strong>RegistrarUsuario</strong>
+                        <small>domínio + casos de uso</small>
+                    </div>
+
+                    <div class="node node-api">API</div>
+                    <div class="node node-db">Postgres</div>
+                    <div class="node node-auth">Criptografia</div>
+                    <div class="node node-web">Frontend</div>
+                </div>
+            </section>
+
+            <section class="chapter reveal" id="arquitetura">
+                <div class="chapter-head">
+                    <p class="eyebrow">Arquitetura</p>
+                    <h2>Uma leitura rápida da estrutura atual.</h2>
+                </div>
+
+                <div class="chapter-layout">
+                    <div>
+                        <p class="chapter-text">
+                            O projeto mantém a lógica no domínio e deixa framework, banco e
+                            criptografia nas bordas. Isso reduz acoplamento e facilita troca de
+                            adaptadores sem reescrever o caso de uso.
+                        </p>
+                        <p class="chapter-text">
+                            Em vez de empilhar telas genéricas, a interface espelha esse desenho:
+                            cada bloco explica um papel claro no fluxo da aplicação.
+                        </p>
+                    </div>
+
+                    <div class="stack-list" role="list" aria-label="Camadas principais">
+                        <div role="listitem">
+                            <span>01</span>
+                            <div>
+                                <strong>Core</strong>
+                                <p>entidades, regras de negócio e contratos</p>
+                            </div>
+                        </div>
+                        <div role="listitem">
+                            <span>02</span>
+                            <div>
+                                <strong>Adapter</strong>
+                                <p>controller HTTP, repositório e criptografia</p>
+                            </div>
+                        </div>
+                        <div role="listitem">
+                            <span>03</span>
+                            <div>
+                                <strong>App</strong>
+                                <p>composição do caso de uso com as implementações concretas</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="chapter reveal" id="fluxo">
+                <div class="chapter-head">
+                    <p class="eyebrow">Fluxo</p>
+                    <h2>Do clique até a persistência, sem atalhos confusos.</h2>
+                </div>
+
+                <ol class="flow-list" aria-label="Fluxo de cadastro">
+                    <li>
+                        <strong>O frontend coleta nome, e-mail e senha.</strong>
+                        <p>O formulário envia JSON para a rota principal da API.</p>
+                    </li>
+                    <li>
+                        <strong>O controller traduz HTTP para caso de uso.</strong>
+                        <p>O Express recebe a requisição e chama <code>RegistrarUsuario</code>.</p>
+                    </li>
+                    <li>
+                        <strong>O domínio valida duplicidade e prepara a entidade.</strong>
+                        <p>A senha é criptografada antes da gravação e o identificador é gerado no núcleo.</p>
+                    </li>
+                    <li>
+                        <strong>O repositório persiste no banco.</strong>
+                        <p>A borda de infraestrutura salva o usuário sem contaminar o domínio com SQL.</p>
+                    </li>
+                </ol>
+            </section>
+
+            <section class="chapter chapter-cta reveal" id="cadastro">
+                <div class="chapter-head">
+                    <p class="eyebrow">Demo real</p>
+                    <h2>Cadastre um usuário usando a API existente.</h2>
+                </div>
+
+                <div class="cta-layout">
+                    <div class="cta-copy">
+                        <p>
+                            A interface abaixo envia a requisição para <code>/usuarios</code>.
+                            Se o banco estiver configurado e a tabela existir, o fluxo já funciona
+                            no mesmo servidor.
+                        </p>
+
+                        <ul class="notes">
+                            <li>Endpoint: <code>POST /usuarios</code></li>
+                            <li>Formato: <code>{ nome, email, senha }</code></li>
+                            <li>Resposta esperada: sucesso ou mensagem de erro do backend</li>
+                        </ul>
+                    </div>
+
+                    <form class="signup-form" data-signup-form>
+                        <label>
+                            Nome
+                            <input type="text" name="nome" placeholder="Seu nome" required>
+                        </label>
+
+                        <label>
+                            E-mail
+                            <input type="email" name="email" placeholder="voce@dominio.com" required>
+                        </label>
+
+                        <label>
+                            Senha
+                            <input type="password" name="senha" placeholder="Minimo de 1 caractere" required>
+                        </label>
+
+                        <button class="button button-primary button-block" type="submit">
+                            Enviar cadastro
+                        </button>
+
+                        <p class="form-status" data-form-status aria-live="polite">
+                            Pronto para testar.
+                        </p>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/app.js" defer></script>
+</body>
+</html>

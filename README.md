@@ -1,71 +1,139 @@
-# Arquitetura Hexagonal
+# Arquitetura Hexagonal com TypeScript
 
-Projeto com backend em Node.js, TypeScript e Express, organizado em torno de uma arquitetura hexagonal para cadastro de usuarios.
+Laboratório pequeno e executável de cadastro de usuários, criado para mostrar como o domínio pode permanecer independente de Express, bcrypt e persistência.
 
-## Estrutura principal
+> **Status:** Learning / Architecture Lab. O foco é a separação de responsabilidades, não a quantidade de funcionalidades.
 
-- `projeto/`: aplicacao principal com API Express, regra de negocio e frontend estatico servido pelo proprio backend
-- `backend/backend/projeto/`: copia paralela existente no repositorio, mantida sem alteracao estrutural
-- `script/`: scripts auxiliares do projeto
+## Problema
 
-## Como rodar
+Quando regra de negócio, framework HTTP e banco ficam acoplados, testar e trocar a infraestrutura se torna difícil. Este exemplo aplica Ports & Adapters a um único caso de uso para deixar as dependências visíveis no código.
 
-Opcao 1, pela raiz do repositorio:
+## Fluxo implementado
 
-```bash
-npm run dev
+- `POST /usuarios` valida a entrada HTTP;
+- `RegisterUser` normaliza o e-mail e impede duplicidade;
+- `PasswordHasher` abstrai o hash da senha;
+- `UserRepository` abstrai a persistência;
+- o adapter em memória permite executar e testar sem banco;
+- a resposta nunca expõe o hash da senha.
+
+## Arquitetura
+
+```mermaid
+flowchart TB
+    HTTP[Express HTTP Adapter] --> UseCase[RegisterUser]
+    UseCase --> RepoPort[UserRepository Port]
+    UseCase --> HashPort[PasswordHasher Port]
+    RepoPort --> Memory[InMemory Adapter]
+    HashPort --> Bcrypt[Bcrypt Adapter]
 ```
 
-Opcao 2, entrando na pasta principal da aplicacao:
+O sentido das dependências aponta para o núcleo: Express conhece o caso de uso, e o caso de uso conhece apenas contratos do domínio.
 
-```bash
-cd projeto
-```
+## O que é uma porta?
 
-2. Instale as dependencias:
+Uma porta é um contrato que descreve o que a aplicação precisa sem escolher uma tecnologia. Neste projeto:
 
-```bash
-npm install
-```
+- [`UserRepository`](src/domain/ports/UserRepository.ts) define busca e persistência de usuários;
+- [`PasswordHasher`](src/domain/ports/PasswordHasher.ts) define a geração do hash de senha.
 
-3. Rode em desenvolvimento:
+## O que é um adapter?
 
-```bash
-npm run dev
-```
+Um adapter traduz uma tecnologia para uma porta:
 
-Tambem existe um atalho em `backend/backend` para executar o pacote interno de la:
+- [`InMemoryUserRepository`](src/adapters/persistence/InMemoryUserRepository.ts) implementa persistência em memória;
+- [`BcryptPasswordHasher`](src/adapters/security/BcryptPasswordHasher.ts) implementa hash com bcrypt;
+- [`createApp`](src/infrastructure/http/createApp.ts) traduz HTTP/Express para o caso de uso.
 
-```bash
-cd backend/backend
-npm run dev
-```
-
-Abra no navegador:
+## Estrutura
 
 ```text
-http://localhost:4000
+src/
+├── domain/
+│   ├── errors/
+│   ├── ports/
+│   └── User.ts
+├── application/use-cases/RegisterUser.ts
+├── adapters/
+│   ├── persistence/InMemoryUserRepository.ts
+│   └── security/BcryptPasswordHasher.ts
+├── infrastructure/http/createApp.ts
+└── main.ts
+tests/
+├── register-user.test.ts
+└── http.test.ts
 ```
 
-## API
+Há uma única árvore principal. As implementações antigas e paralelas continuam recuperáveis pelo histórico Git da branch `main` anterior à refatoração.
 
-- `POST /usuarios`
+## Como executar
 
-Payload esperado:
+Requisitos: Node.js 22+.
 
-```json
+```bash
+npm ci
+npm run dev
+```
+
+A API inicia em `http://localhost:4000`.
+
+### Exemplo
+
+```http
+POST /usuarios
+Content-Type: application/json
+
 {
-  "nome": "Seu nome",
-  "email": "voce@dominio.com",
-  "senha": "sua-senha"
+  "name": "Eduardo",
+  "email": "eduardo@example.com",
+  "password": "strong-password"
 }
 ```
 
-## Validacao
+Resposta esperada:
 
-Dentro de `projeto/`:
+```json
+{
+  "id": "<uuid>",
+  "name": "Eduardo",
+  "email": "eduardo@example.com"
+}
+```
+
+## Qualidade
 
 ```bash
+npm run lint
+npm run typecheck
+npm test
 npm run build
-npm test -- --runInBand
 ```
+
+Os testes verificam o caso de uso, e-mail duplicado, ausência do hash na saída, validação HTTP e integração do endpoint.
+
+## CI
+
+O workflow [`ci.yml`](.github/workflows/ci.yml) executa instalação limpa, lint, typecheck, testes e build em todo `push` e `pull_request`. O badge será incluído apenas depois da primeira execução verde.
+
+## Decisões de engenharia
+
+- **Escopo deliberadamente pequeno:** um caso de uso deixa a arquitetura fácil de avaliar.
+- **Domínio sem Express:** nenhum arquivo em `src/domain` importa o framework HTTP.
+- **Persistência em memória:** reduz o atrito para executar o laboratório e acelera os testes.
+- **Hash como porta:** bcrypt pode ser substituído sem alterar o caso de uso.
+- **Erros de domínio explícitos:** duplicidade não depende de status HTTP; o adapter decide traduzi-la para `409`.
+
+## Limitações e próximos passos
+
+- a persistência é volátil e reinicia com o processo;
+- não há autenticação ou emissão de token;
+- a validação de e-mail é propositalmente simples;
+- um adapter PostgreSQL e testes de contrato podem ser adicionados sem mudar o domínio.
+
+## O que este projeto demonstra
+
+- TypeScript estrito;
+- Ports & Adapters em arquivos reais e navegáveis;
+- inversão de dependência;
+- testes de unidade e integração HTTP;
+- lint, typecheck, build e GitHub Actions.

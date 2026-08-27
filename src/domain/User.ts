@@ -1,0 +1,6 @@
+export type User = Readonly<{
+  id: string;
+  name: string;
+  email: string;
+  passwordHash: string;
+}>;
